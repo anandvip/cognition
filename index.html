@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cognitive School – Offline Tracker</title>
+  <style>
+    :root{
+      --bg:#0b0e13;--panel:#121722;--muted:#9aa4b2;--text:#e6e9ef;--accent:#7cc4ff;--accent2:#a7f3d0;--danger:#ff6b6b;--warn:#ffd166;--ok:#8cff9a;--border:#1f2937;
+      --shadow:0 10px 25px rgba(0,0,0,.35);
+    }
+    [data-theme="light"]{--bg:#f8fafc;--panel:#ffffff;--muted:#5b6776;--text:#0b1220;--accent:#005bb5;--accent2:#0a7d5c;--danger:#c81e1e;--warn:#ad6b00;--ok:#0f7b2e;--border:#e2e8f0;--shadow:0 8px 18px rgba(2,8,23,.08)}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial,sans-serif;}
+    header{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,var(--bg),rgba(0,0,0,0));padding:16px 16px 6px}
+    .wrap{max-width:1100px;margin:0 auto}
+    .title{display:flex;align-items:center;gap:12px}
+    h1{font-size:20px;margin:0}
+    .subtitle{color:var(--muted);font-size:12px}
+    .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    button,.btn{background:var(--panel);color:var(--text);border:1px solid var(--border);padding:8px 10px;border-radius:10px;cursor:pointer;box-shadow:var(--shadow)}
+    button:hover{border-color:var(--accent)}
+    .danger{border-color:var(--danger);color:var(--danger)}
+    .ok{border-color:var(--ok);color:var(--ok)}
+    .accent{border-color:var(--accent);}
+    .tabs{display:flex;gap:8px;margin:10px 0 0}
+    .tab{padding:8px 10px;border:1px solid var(--border);border-bottom:none;border-radius:10px 10px 0 0;background:var(--panel);cursor:pointer}
+    .tab.active{outline:1px solid var(--accent);}
+    main{max-width:1100px;margin:0 auto;background:var(--panel);border:1px solid var(--border);border-radius:16px 16px 12px 12px;box-shadow:var(--shadow);}
+    section{display:none;padding:16px}
+    section.active{display:block}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+    fieldset{border:1px dashed var(--border);border-radius:12px;padding:12px}
+    legend{padding:0 6px;color:var(--muted)}
+    label{display:block;margin:6px 0 2px;color:var(--muted)}
+    input,select,textarea{width:100%;padding:8px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text)}
+    input[type="checkbox"]{width:auto}
+    table{width:100%;border-collapse:separate;border-spacing:0 8px}
+    th,td{text-align:left;padding:10px;border-bottom:1px solid var(--border)}
+    tr{background:rgba(255,255,255,0.02)}
+    tr:hover{outline:1px solid var(--accent);}
+    .row-actions{display:flex;gap:8px}
+    .muted{color:var(--muted)}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--border);font-size:12px}
+    .flex{display:flex;gap:12px;align-items:center}
+    .right{margin-left:auto}
+    .kbd{border:1px solid var(--border);padding:2px 6px;border-radius:6px;color:var(--muted);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}
+    .notice{padding:10px;border:1px solid var(--border);border-radius:10px;background:rgba(127,127,127,.05)}
+    footer{max-width:1100px;margin:24px auto;color:var(--muted);padding:0 8px 32px}
+    canvas{width:100%;height:320px;background:linear-gradient(180deg,rgba(255,255,255,.02),transparent);border-radius:12px;border:1px solid var(--border)}
+    .mini{font-size:12px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .tag{border:1px solid var(--border);padding:2px 6px;border-radius:8px;color:var(--muted);}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="title">
+        <h1>🧠 Cognitive School – Offline Tracker</h1>
+        <span class="subtitle">Local-only • single file • no cloud</span>
+        <span class="right"></span>
+        <button id="themeToggle" title="Toggle theme" class="btn">🌓 Theme</button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="log" role="tab" aria-selected="true">Log</button>
+        <button class="tab" data-tab="charts" role="tab" aria-selected="false">Charts</button>
+        <button class="tab" data-tab="cards" role="tab" aria-selected="false">Flashcards</button>
+        <button class="tab" data-tab="export" role="tab" aria-selected="false">Export / Import</button>
+        $1
+        <button class="tab" data-tab="help" role="tab" aria-selected="false">Help</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="log" class="active" aria-labelledby="tab-log">
+      <div class="grid">
+        <form id="logForm">
+          <fieldset>
+            <legend>Daily metrics</legend>
+            <div class="grid">
+              <div>
+                <label for="date">Date</label>
+                <input type="date" id="date" required />
+              </div>
+              <div>
+                <label for="sleep">Sleep (hours)</label>
+                <input type="number" step="0.1" min="0" max="24" id="sleep" placeholder="7.5" />
+              </div>
+              <div>
+                <label for="cardio">Cardio (minutes)</label>
+                <input type="number" step="1" min="0" id="cardio" placeholder="30" />
+              </div>
+              <div class="flex" style="align-items:end">
+                <div style="flex:1">
+                  <label for="strength">Strength session?</label>
+                  <div class="flex"><input type="checkbox" id="strength"/> <span class="muted mini">(tick if done)</span></div>
+                </div>
+              </div>
+              <div>
+                <label for="mindWanders">Mind-wanders / 10 min</label>
+                <input type="number" step="1" min="0" id="mindWanders" placeholder="8" />
+              </div>
+              <div>
+                <label for="nback">Highest n-back (≥80%)</label>
+                <input type="number" step="1" min="0" id="nback" placeholder="2" />
+              </div>
+              <div>
+                <label for="digitF">Digit span (forward)</label>
+                <input type="number" step="1" min="0" id="digitF" placeholder="7" />
+              </div>
+              <div>
+                <label for="digitB">Digit span (backward)</label>
+                <input type="number" step="1" min="0" id="digitB" placeholder="5" />
+              </div>
+              <div>
+                <label for="arith">Arithmetic correct / min</label>
+                <input type="number" step="1" min="0" id="arith" placeholder="18" />
+              </div>
+              <div>
+                <label for="puzzleTime">Reasoning: puzzle time (min)</label>
+                <input type="number" step="0.1" min="0" id="puzzleTime" placeholder="12" />
+              </div>
+              <div>
+                <label for="puzzleErr">Reasoning: errors</label>
+                <input type="number" step="1" min="0" id="puzzleErr" placeholder="0" />
+              </div>
+              <div>
+                <label for="precisTime">Précis time (min)</label>
+                <input type="number" step="0.1" min="0" id="precisTime" placeholder="15" />
+              </div>
+              <div>
+                <label for="ideas"># key ideas captured</label>
+                <input type="number" step="1" min="0" id="ideas" placeholder="3" />
+              </div>
+              <div>
+                <label for="effort">Effort (1–10)</label>
+                <input type="number" step="1" min="1" max="10" id="effort" placeholder="7" />
+              </div>
+              <div style="grid-column:1/-1">
+                <label for="transfer">Transfer notes (what you applied today)</label>
+                <textarea id="transfer" rows="3" placeholder="e.g., Built a decision tree for FD strategy; wrote 200‑word briefing." ></textarea>
+              </div>
+            </div>
+            <div class="bar" style="margin-top:10px">
+              <button class="accent" type="submit">➕ Save entry</button>
+              <button type="button" id="clearForm">Clear</button>
+            </div>
+          </fieldset>
+        </form>
+        <div>
+          <div class="flex"><h3 style="margin:6px 0">Recent entries</h3><span class="right muted mini">Tip: click a row to edit</span></div>
+          <div class="notice mini">Aim for **5 checkmarks/week**. Track *Consistency* (attendance), *Effort*, and *Transfer* outcomes.</div>
+          <table id="logTable" aria-label="Daily logs">
+            <thead>
+              <tr>
+                <th>Date</th><th>Sleep</th><th>Cardio</th><th>Str</th><th>Mind‑wander</th><th>n‑back</th><th>DS F/B</th><th>Arith</th><th>Puzzle m/err</th><th>Précis m / ideas</th><th>Effort</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="charts" aria-labelledby="tab-charts">
+      <div class="grid">
+        <fieldset>
+          <legend>Choose metrics</legend>
+          <div class="grid">
+            <label><input type="checkbox" class="metric" value="sleep"> Sleep (h)</label>
+            <label><input type="checkbox" class="metric" value="mindWanders"> Mind‑wanders /10m ↓ better</label>
+            <label><input type="checkbox" class="metric" value="nback"> n‑back level</label>
+            <label><input type="checkbox" class="metric" value="arith"> Arithmetic / min</label>
+            <label><input type="checkbox" class="metric" value="precisTime"> Précis time (min) ↓ better</label>
+            <label><input type="checkbox" class="metric" value="effort"> Effort (1–10)</label>
+          </div>
+          <div class="bar" style="margin-top:8px">
+            <button id="drawBtn" class="accent">📈 Draw chart</button>
+            <span class="mini muted">Y scales auto-normalized per metric.</span>
+          </div>
+        </fieldset>
+        <div>
+          <canvas id="chart" width="1000" height="320" aria-label="Trend chart"></canvas>
+          <div class="flex mini muted" style="margin-top:6px"><span class="tag">⌘/Ctrl + S to save file</span><span class="tag">Hover points for values</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cards" aria-labelledby="tab-cards">
+      <div class="grid">
+        <form id="cardForm">
+          <fieldset>
+            <legend>Add flashcard (Q → A)</legend>
+            <label for="front">Question / Prompt</label>
+            <textarea id="front" rows="3" placeholder="What is a Fermi estimate?" required></textarea>
+            <label for="back">Answer</label>
+            <textarea id="back" rows="4" placeholder="Order‑of‑magnitude estimate using simple assumptions; show variables & sanity checks." required></textarea>
+            <div class="bar">
+              <button class="accent" type="submit">Add card</button>
+              <button type="button" id="cardsExport">Export cards</button>
+            </div>
+          </fieldset>
+        </form>
+        <div>
+          <fieldset>
+            <legend>Review queue</legend>
+            <div class="flex">
+              <div id="queueInfo" class="muted">Queue: 0 due today</div>
+              <span class="right"></span>
+              <button id="startReview" class="ok">▶ Start / Continue</button>
+            </div>
+            <div id="reviewBox" style="margin-top:10px;display:none">
+              <div class="pill mini" id="dueBadge"></div>
+              <div id="cardFront" style="margin:10px 0 6px;font-size:18px"></div>
+              <details id="reveal">
+                <summary class="btn" style="display:inline-block">Show answer</summary>
+                <div id="cardBack" style="margin-top:8px"></div>
+              </details>
+              <div class="bar" style="margin-top:10px">
+                <button class="btn" data-grade="0">Again</button>
+                <button class="btn" data-grade="1">Hard</button>
+                <button class="btn" data-grade="2">Good</button>
+                <button class="btn" data-grade="3">Easy</button>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset style="margin-top:12px">
+            <legend>All cards</legend>
+            <table id="cardTable">
+              <thead><tr><th>Q</th><th>Next review</th><th>Ease</th><th>Int</th><th>Reps</th><th>Actions</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </fieldset>
+        </div>
+      </div>
+    </section>
+
+    <section id="export" aria-labelledby="tab-export">
+      <div class="grid">
+        <div>
+          <fieldset>
+            <legend>Backup (JSON)</legend>
+            <div class="bar">
+              <button id="exportAll" class="accent">💾 Download backup</button>
+              <input type="file" id="importFile" accept="application/json" />
+              <button id="importAll">⬆️ Import</button>
+              <button id="resetAll" class="danger">♻️ Reset all data</button>
+            </div>
+            <p class="mini muted">Stores to your browser only (<code>localStorage</code>). Keep a backup file if you clear cache or switch devices.</p>
+          </fieldset>
+        </div>
+        <div>
+          <fieldset>
+            <legend>Keyboard & tips</legend>
+            <ul class="mini">
+              <li><span class="kbd">Ctrl/⌘+K</span> to jump tabs, then arrow keys.</li>
+              <li>Click a log row to edit; press <span class="kbd">Enter</span> to save.</li>
+              <li>Use the Flashcards tab daily: target 10–30 due cards.</li>
+              <li>Chart multiple metrics at once to see transfer effects.</li>
+            </ul>
+          </fieldset>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" aria-labelledby="tab-about">
+      <div class="grid">
+        <div>
+          <fieldset>
+            <legend>What this is</legend>
+            <p>A tiny, offline-first tracker for the 12‑week Cognitive School plan. It logs daily metrics, draws quick trend charts, and schedules spaced reviews using a simplified SM‑2 algorithm—all in one HTML file.</p>
+            <p class="muted mini">No external libraries. To move to a new device, export a backup JSON and import it there.</p>
+          </fieldset>
+        </div>
+        <div>
+          <fieldset>
+            <legend>Privacy</legend>
+            <p>All data lives locally in your browser. Nothing is uploaded. You can reset or export/import whenever you like.</p>
+          </fieldset>
+        </div>
+      </div>
+    </section>
+      <section id="help" aria-labelledby="tab-help">
+      <div class="grid">
+        <div>
+          <fieldset>
+            <legend>How this app helps overall</legend>
+            <p>This tracker operationalizes the 12‑week Cognitive School plan. It turns abstract goals (better focus, memory, speed, reasoning, language) into <em>daily inputs, charts, and spaced‑repetition reviews</em>. Use it 5 days/week for 60–90 minutes and log honestly—the data makes progress visible and transferable to real work.</p>
+            <ul class="mini">
+              <li><strong>Attention</strong> → Mind‑wanders metric drops; focus time rises.</li>
+              <li><strong>Working memory</strong> → n‑back & digit span climb.</li>
+              <li><strong>Processing speed</strong> → arithmetic correct/min increases.</li>
+              <li><strong>Reasoning</strong> → puzzle time and errors decrease.</li>
+              <li><strong>Synthesis</strong> → précis time drops while #ideas captured stays high.</li>
+              <li><strong>Transfer</strong> → daily notes force application to real decisions/tasks.</li>
+            </ul>
+          </fieldset>
+          <fieldset>
+            <legend>Header & Navigation</legend>
+            <ul class="mini">
+              <li><span class="pill">🌓 Theme</span> toggles dark/light; your choice is saved locally.</li>
+              <li><span class="kbd">Ctrl/⌘+K</span> focuses the tab strip; arrow keys to move.</li>
+            </ul>
+          </fieldset>
+        </div>
+        <div>
+          <fieldset>
+            <legend>Log tab – field‑by‑field</legend>
+            <ul class="mini">
+              <li><strong>Date</strong> — The entry’s calendar day. One entry per day; saving again on the same date updates it.</li>
+              <li><strong>Sleep (hours)</strong> — Total sleep last night. Foundation for attention/speed. Aim: consistent 7–9 h.</li>
+              <li><strong>Cardio (minutes)</strong> — Zone‑2 or similar steady cardio done today. Aim: 150+ min/week.</li>
+              <li><strong>Strength session?</strong> — Tick if you did a strength workout today. Aim: 2×/week.</li>
+              <li><strong>Mind‑wanders / 10 min</strong> — While meditating for 10 minutes, count attention drifts. <em>Lower is better.</em></li>
+              <li><strong>Highest n‑back (≥80%)</strong> — Max dual‑n‑back level where you held ≥80% accuracy. Working‑memory proxy.</li>
+              <li><strong>Digit span (forward)</strong> — Max digits recalled in order at ~1/sec.</li>
+              <li><strong>Digit span (backward)</strong> — Max digits recalled in reverse; harder executive control.</li>
+              <li><strong>Arithmetic correct/min</strong> — Number correct during 2‑min sprint of mental math. Processing‑speed proxy.</li>
+              <li><strong>Reasoning: puzzle time (min)</strong> — Minutes to solve one logic/constraint puzzle. Keep task type comparable.</li>
+              <li><strong>Reasoning: errors</strong> — Count wrong steps/contradictions caught. Target near 0 over time.</li>
+              <li><strong>Précis time (min)</strong> — Minutes to write a 150–200‑word summary from yesterday’s reading. <em>Lower is better if quality holds.</em></li>
+              <li><strong># key ideas captured</strong> — Distinct core ideas in your précis (3–5 typical). Indicates comprehension.</li>
+              <li><strong>Effort (1–10)</strong> — Subjective effort (RPE). Helps detect over/under‑training.</li>
+              <li><strong>Transfer notes</strong> — 1–3 lines on how you applied today’s training to real work (e.g., decision tree, memo outline, bug fixed). Drives skill transfer.</li>
+            </ul>
+            <p class="mini muted">Table actions: <strong>Edit</strong> loads the row back into the form. <strong>Del</strong> removes that day’s entry.</p>
+          </fieldset>
+          <fieldset>
+            <legend>Charts tab</legend>
+            <ul class="mini">
+              <li><strong>Metric checkboxes</strong> — Select 1–6 metrics to visualize together.</li>
+              <li><strong>📈 Draw chart</strong> — Plots selected metrics across dates. Each metric is auto‑normalized 0..1 so they can share a chart; metrics where “lower is better” (Mind‑wanders, Précis time) are inverted automatically.</li>
+              <li><strong>Hover points</strong> — See exact values per date (browser tooltip).</li>
+            </ul>
+            <p class="mini muted">Tip: Pair a capacity metric with a lifestyle one (e.g., Sleep vs Arithmetic) to see causal patterns.</p>
+          </fieldset>
+          <fieldset>
+            <legend>Flashcards tab</legend>
+            <ul class="mini">
+              <li><strong>Question / Prompt</strong> — The recall cue (no hints). Example: “Define working memory.”</li>
+              <li><strong>Answer</strong> — The minimal correct answer (bullets ok). Keep short and testable.</li>
+              <li><strong>▶ Start / Continue</strong> — Begins review of cards that are <em>due</em> today.</li>
+              <li><strong>Show answer</strong> — Reveal after you’ve genuinely tried to recall.</li>
+              <li><strong>Again / Hard / Good / Easy</strong> — Grades that drive spacing via a simplified SM‑2 algorithm:
+                <ul>
+                  <li><em>Again</em>: ease −0.20, next day.</li>
+                  <li><em>Hard</em>: ease −0.15, small interval bump.</li>
+                  <li><em>Good</em>: ease stable, interval grows (1d → 6d → ×ease).</li>
+                  <li><em>Easy</em>: ease +0.15, interval grows faster.</li>
+                </ul>
+              </li>
+              <li><strong>All cards table</strong> — Columns: <em>Q</em> (front), <em>Next review</em> (due date), <em>Ease</em>, <em>Int</em> (interval, days), <em>Reps</em> (successful reviews), and actions <em>Edit</em>/<em>Del</em>.</li>
+              <li><strong>Export cards</strong> — Downloads only the card set as JSON.</li>
+            </ul>
+            <p class="mini muted">Best practices: 10–30 due/day; write atomic cards (one idea each); prefer “why/how” prompts; avoid copy‑paste notes.</p>
+          </fieldset>
+          <fieldset>
+            <legend>Export / Import tab</legend>
+            <ul class="mini">
+              <li><strong>💾 Download backup</strong> — Exports a JSON with <em>logs</em> + <em>cards</em> + metadata. Keep weekly backups.</li>
+              <li><strong>⬆️ Import</strong> — Restores from a backup JSON. Accepts full backups or a cards‑only JSON.</li>
+              <li><strong>♻️ Reset all data</strong> — Clears local storage for this app. <em>Irreversible—export first.</em></li>
+              <li><strong>Storage model</strong> — Everything lives in your browser’s <code>localStorage</code>; no network use.</li>
+            </ul>
+          </fieldset>
+          <fieldset>
+            <legend>About tab</legend>
+            <ul class="mini">
+              <li><strong>What this is</strong> — Summary of purpose and methods (training + logging + SRS).</li>
+              <li><strong>Privacy</strong> — Confirms that nothing leaves your device.</li>
+            </ul>
+          </fieldset>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap mini">
+    Built for disciplined, measurable practice. Made with ♥ for focused learning.
+  </footer>
+
+  <script>
+  (function(){
+    const VERSION = '1.0.0';
+    const LS_LOGS = 'cogschool_v1_logs';
+    const LS_CARDS = 'cogschool_v1_cards';
+    const LS_THEME = 'cogschool_theme';
+
+    // --- Utils --------------------------------------------------------------
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+    const todayStr = () => new Date().toISOString().slice(0,10);
+    const fmtDate = (t) => new Date(t).toISOString().slice(0,10);
+    const parseNum = (v) => v===''||v==null? null : Number(v);
+    const clamp = (v,min,max)=>Math.max(min,Math.min(max,v));
+
+    function load(key, fallback){
+      try{ const v = localStorage.getItem(key); return v? JSON.parse(v): fallback; }catch(e){ return fallback; }
+    }
+    function save(key, value){ localStorage.setItem(key, JSON.stringify(value)); }
+
+    // --- Theme --------------------------------------------------------------
+    const themeToggle = $('#themeToggle');
+    function applyTheme(t){ document.body.setAttribute('data-theme', t); save(LS_THEME, t); }
+    applyTheme(load(LS_THEME, matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+    themeToggle.addEventListener('click', ()=>{
+      const cur = document.body.getAttribute('data-theme');
+      applyTheme(cur==='dark'?'light':'dark');
+    });
+
+    // --- Tabs ---------------------------------------------------------------
+    $$('.tab').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        $$('.tab').forEach(b=>{b.classList.remove('active'); b.setAttribute('aria-selected','false');});
+        btn.classList.add('active'); btn.setAttribute('aria-selected','true');
+        const id = btn.dataset.tab; $$('#log, #charts, #cards, #export, #about, #help').forEach(s=>s.classList.remove('active'));
+        $('#'+id).classList.add('active');
+      });
+    });
+
+    // Keyboard: Ctrl/Cmd+K to focus tabs
+    document.addEventListener('keydown', (e)=>{
+      if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); $('.tabs .tab.active').focus(); }
+    });
+
+    // --- Logs ---------------------------------------------------------------
+    let logs = load(LS_LOGS, []);
+
+    const logForm = $('#logForm');
+    const logTable = $('#logTable tbody');
+    const clearFormBtn = $('#clearForm');
+
+    // Default date = today
+    $('#date').value = todayStr();
+
+    function entryFromForm(){
+      return {
+        id: crypto.randomUUID(),
+        date: $('#date').value || todayStr(),
+        sleep: parseNum($('#sleep').value),
+        cardio: parseNum($('#cardio').value),
+        strength: $('#strength').checked,
+        mindWanders: parseNum($('#mindWanders').value),
+        nback: parseNum($('#nback').value),
+        digitF: parseNum($('#digitF').value),
+        digitB: parseNum($('#digitB').value),
+        arith: parseNum($('#arith').value),
+        puzzleTime: parseNum($('#puzzleTime').value),
+        puzzleErr: parseNum($('#puzzleErr').value),
+        precisTime: parseNum($('#precisTime').value),
+        ideas: parseNum($('#ideas').value),
+        effort: parseNum($('#effort').value),
+        transfer: $('#transfer').value?.trim() || ''
+      };
+    }
+
+    function fillForm(e){
+      $('#date').value = e.date; $('#sleep').value=e.sleep??''; $('#cardio').value=e.cardio??''; $('#strength').checked=!!e.strength; $('#mindWanders').value=e.mindWanders??''; $('#nback').value=e.nback??''; $('#digitF').value=e.digitF??''; $('#digitB').value=e.digitB??''; $('#arith').value=e.arith??''; $('#puzzleTime').value=e.puzzleTime??''; $('#puzzleErr').value=e.puzzleErr??''; $('#precisTime').value=e.precisTime??''; $('#ideas').value=e.ideas??''; $('#effort').value=e.effort??''; $('#transfer').value=e.transfer||'';
+    }
+
+    function clearForm(){ logForm.reset(); $('#date').value = todayStr(); }
+    clearFormBtn.addEventListener('click', ()=> clearForm());
+
+    function upsertEntry(entry){
+      const idx = logs.findIndex(x=>x.date===entry.date);
+      if(idx>-1){ entry.id = logs[idx].id; logs[idx]=entry; }
+      else logs.push(entry);
+      logs.sort((a,b)=> a.date.localeCompare(b.date));
+      save(LS_LOGS, logs);
+      renderTable();
+    }
+
+    logForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const entry = entryFromForm();
+      upsertEntry(entry);
+      // soft toast
+      console.log('Saved entry for', entry.date);
+    });
+
+    function renderTable(){
+      logTable.innerHTML = '';
+      const last = [...logs].slice(-30).reverse();
+      for(const e of last){
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><span class="pill">${e.date}</span></td>
+          <td>${val(e.sleep)}</td>
+          <td>${val(e.cardio)}</td>
+          <td>${e.strength? '✓':''}</td>
+          <td>${val(e.mindWanders)}</td>
+          <td>${val(e.nback)}</td>
+          <td>${val(e.digitF)}/${val(e.digitB)}</td>
+          <td>${val(e.arith)}</td>
+          <td>${val(e.puzzleTime)}/${val(e.puzzleErr)}</td>
+          <td>${val(e.precisTime)} / ${val(e.ideas)}</td>
+          <td>${val(e.effort)}</td>
+          <td class="row-actions"><button data-act="edit">Edit</button><button data-act="del" class="danger">Del</button></td>
+        `;
+        tr.addEventListener('click', (ev)=>{
+          const btn = ev.target.closest('button');
+          if(btn){
+            if(btn.dataset.act==='edit'){ fillForm(e); window.scrollTo({top:0,behavior:'smooth'}); }
+            if(btn.dataset.act==='del'){
+              if(confirm('Delete entry for '+e.date+'?')){
+                logs = logs.filter(x=>x.id!==e.id); save(LS_LOGS, logs); renderTable();
+              }
+            }
+          }
+        });
+        logTable.appendChild(tr);
+      }
+    }
+    function val(v){ return (v===null||v===undefined)?'<span class="muted">–</span>': v; }
+
+    renderTable();
+
+    // --- Charts -------------------------------------------------------------
+    const chart = $('#chart');
+    const ctx = chart.getContext('2d');
+    const drawBtn = $('#drawBtn');
+    const metricChecks = $$('.metric');
+
+    function normalize(series){
+      // return [ [x,y0..1], ... ] per series; x = index; y normalized 0..1 (invert for lower-better metrics)
+      const fields = metricChecks.filter(c=>c.checked).map(c=>c.value);
+      const points = logs.map((e,i)=>({
+        date:e.date,
+        values: fields.map(f=> e[f])
+      })).filter(p=> p.values.some(v=> typeof v==='number' && !isNaN(v)));
+      const perField = fields.map((f,idx)=>{
+        const arr = points.map(p=> p.values[idx]).filter(v=> typeof v==='number');
+        const min = Math.min(...arr), max=Math.max(...arr);
+        return {f,min,max,inv: (f==='mindWanders'||f==='precisTime')};
+      });
+      const out = perField.map(()=>[]);
+      points.forEach((p,i)=>{
+        perField.forEach((pf,si)=>{
+          const v = p.values[si]; if(typeof v!=='number') { out[si].push(null); return; }
+          const y = (pf.max===pf.min)? .5 : (v - pf.min)/(pf.max - pf.min);
+          out[si].push(pf.inv ? 1 - y : y);
+        });
+      });
+      return {fields, dates: logs.map(l=>l.date), normalized: out};
+    }
+
+    function drawChart(){
+      const fields = metricChecks.filter(c=>c.checked).map(c=>c.value);
+      ctx.clearRect(0,0,chart.width,chart.height);
+      if(!fields.length || logs.length===0){
+        ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--muted');
+        ctx.fillText('Select 1–6 metrics with data to draw chart.', 20, 30);
+        return;
+      }
+      const {normalized, dates} = normalize();
+      const W = chart.width, H = chart.height, P=36;
+      // axes
+      ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--border');
+      ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(P,P); ctx.lineTo(P,H-P); ctx.lineTo(W-P,H-P); ctx.stroke();
+      const xs = dates.map((d,i)=> P + (i*(W-2*P))/Math.max(1,dates.length-1));
+
+      const colors = ['#7cc4ff','#a7f3d0','#ffd166','#ff6b6b','#c084fc','#f472b6'];
+      normalized.forEach((series,si)=>{
+        ctx.lineWidth=2; ctx.strokeStyle = colors[si % colors.length];
+        ctx.beginPath();
+        series.forEach((y,i)=>{
+          if(y==null) return;
+          const px = xs[i], py = H-P - y*(H-2*P);
+          if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+        });
+        ctx.stroke();
+        // dots
+        ctx.fillStyle = colors[si % colors.length];
+        series.forEach((y,i)=>{ if(y==null) return; const px=xs[i], py=H-P - y*(H-2*P); ctx.beginPath(); ctx.arc(px,py,3,0,Math.PI*2); ctx.fill(); });
+        // legend
+        ctx.fillStyle = colors[si % colors.length];
+        ctx.fillRect(W-(P+110), P+si*18-10, 8,8);
+        ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text');
+        ctx.fillText(fields[si], W-(P+98), P+si*18-3);
+      });
+    }
+
+    drawBtn.addEventListener('click', drawChart);
+
+    // --- Flashcards (SM-2 simplified) --------------------------------------
+    let cards = load(LS_CARDS, []);
+    const cardForm = $('#cardForm');
+    const cardTable = $('#cardTable tbody');
+    const queueInfo = $('#queueInfo');
+    const startBtn = $('#startReview');
+    const reviewBox = $('#reviewBox');
+    const dueBadge = $('#dueBadge');
+    const cardFront = $('#cardFront');
+    const cardBack = $('#cardBack');
+    const reveal = $('#reveal');
+    const exportCardsBtn = $('#cardsExport');
+
+    function newCard(front, back){
+      return { id: crypto.randomUUID(), front, back, ease:2.5, interval:0, reps:0, due: Date.now() };
+    }
+
+    function saveCards(){ save(LS_CARDS, cards); renderCards(); updateQueue(); }
+
+    function renderCards(){
+      cardTable.innerHTML = '';
+      const sorted = [...cards].sort((a,b)=> a.due - b.due);
+      sorted.forEach(c=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="max-width:420px">${escapeHtml(c.front)}</td>
+          <td>${fmtDate(c.due)}</td>
+          <td>${c.ease.toFixed(2)}</td>
+          <td>${c.interval}d</td>
+          <td>${c.reps}</td>
+          <td class="row-actions"><button data-act="edit">Edit</button><button class="danger" data-act="del">Del</button></td>
+        `;
+        tr.addEventListener('click',(ev)=>{
+          const btn = ev.target.closest('button'); if(!btn) return;
+          if(btn.dataset.act==='del'){
+            if(confirm('Delete this card?')){ cards = cards.filter(x=>x!==c); saveCards(); }
+          } else if(btn.dataset.act==='edit'){
+            const nf = prompt('Edit question:', c.front); if(nf==null) return;
+            const nb = prompt('Edit answer:', c.back); if(nb==null) return;
+            c.front=nf; c.back=nb; saveCards();
+          }
+        });
+        cardTable.appendChild(tr);
+      });
+    }
+
+    function updateQueue(){
+      const now = Date.now();
+      const due = cards.filter(c=> c.due <= now);
+      queueInfo.textContent = `Queue: ${due.length} due today`;
+    }
+
+    function nextDue(){
+      const now = Date.now();
+      const due = cards.filter(c=> c.due <= now).sort((a,b)=> a.due - b.due);
+      return due[0] || null;
+    }
+
+    let current = null;
+
+    function showNext(){
+      current = nextDue();
+      if(!current){ reviewBox.style.display='none'; alert('No cards due. Great job!'); updateQueue(); return; }
+      reviewBox.style.display='block';
+      dueBadge.textContent = 'Due: '+fmtDate(current.due);
+      cardFront.innerHTML = escapeHtml(current.front);
+      cardBack.innerHTML = escapeHtml(current.back);
+      reveal.open = false;
+    }
+
+    function gradeCard(grade){
+      // grade: 0 Again, 1 Hard, 2 Good, 3 Easy
+      const c = current; if(!c) return;
+      const now = Date.now();
+      const day = 24*60*60*1000;
+      if(grade===0){
+        c.ease = Math.max(1.3, c.ease - 0.2);
+        c.interval = 1; c.reps = 0; c.due = now + day; 
+      } else if(grade===1){
+        c.ease = Math.max(1.3, c.ease - 0.15);
+        c.interval = Math.max(1, Math.round(c.interval? c.interval*1.2 : 1));
+        c.reps = Math.max(1, c.reps);
+        c.due = now + c.interval*day;
+      } else if(grade===2){
+        if(c.reps===0){ c.interval = 1; }
+        else if(c.reps===1){ c.interval = 6; }
+        else { c.interval = Math.round(c.interval * c.ease); }
+        c.reps += 1; c.due = now + c.interval*day;
+      } else if(grade===3){
+        if(c.reps===0){ c.interval = 3; }
+        else { c.interval = Math.round(c.interval * (c.ease + 0.3)); }
+        c.ease = Math.min(3.0, c.ease + 0.15);
+        c.reps += 1; c.due = now + c.interval*day;
+      }
+      saveCards();
+      showNext();
+    }
+
+    cardForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const front = $('#front').value.trim();
+      const back = $('#back').value.trim();
+      if(!front||!back) return;
+      cards.push( newCard(front, back) );
+      $('#front').value=''; $('#back').value='';
+      saveCards();
+    });
+
+    startBtn.addEventListener('click', ()=>{ showNext(); });
+    reviewBox.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button[data-grade]'); if(!btn) return;
+      gradeCard(Number(btn.dataset.grade));
+    });
+
+    exportCardsBtn.addEventListener('click', ()=>{
+      const blob = new Blob([JSON.stringify(cards, null, 2)], {type:'application/json'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cognitive_cards.json'; a.click();
+      setTimeout(()=> URL.revokeObjectURL(a.href), 1000);
+    });
+
+    renderCards(); updateQueue();
+
+    // --- Export / Import / Reset ------------------------------------------
+    const exportAll = $('#exportAll');
+    const importFile = $('#importFile');
+    const importAll = $('#importAll');
+    const resetAll = $('#resetAll');
+
+    exportAll.addEventListener('click', ()=>{
+      const payload = {version:VERSION, logs, cards, exportedAt: new Date().toISOString()};
+      const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download='cognitive_school_backup.json'; a.click();
+      setTimeout(()=> URL.revokeObjectURL(a.href), 1000);
+    });
+
+    importAll.addEventListener('click', ()=>{
+      const f = importFile.files?.[0]; if(!f){ alert('Choose a JSON backup first.'); return; }
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        try{
+          const data = JSON.parse(reader.result);
+          if(!data || typeof data!=='object') throw new Error('Invalid file');
+          if(Array.isArray(data.logs) && Array.isArray(data.cards)){
+            logs = data.logs; cards = data.cards; save(LS_LOGS, logs); save(LS_CARDS, cards);
+          } else if(Array.isArray(data)){ // maybe cards only
+            cards = data; save(LS_CARDS, cards);
+          } else { throw new Error('Unexpected format'); }
+          renderTable(); renderCards(); updateQueue(); drawChart();
+          alert('Import complete.');
+        }catch(err){ alert('Import failed: '+err.message); }
+      };
+      reader.readAsText(f);
+    });
+
+    resetAll.addEventListener('click', ()=>{
+      if(confirm('This will ERASE all logs and cards. Continue?')){
+        logs = []; cards = []; save(LS_LOGS, logs); save(LS_CARDS, cards); renderTable(); renderCards(); updateQueue(); drawChart();
+      }
+    });
+
+    // --- Helpers ------------------------------------------------------------
+    function escapeHtml(str){
+      return String(str).replace(/[&<>\"']/g, s=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[s]));
+    }
+
+  })();
+  </script>
+</body>
+</html>
