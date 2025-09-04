@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historical Wisdom Timeline - Famous Phrases & Their Origins</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #e74c3c;
+            --gold-accent: #f39c12;
+            --light-bg: #ecf0f1;
+            --text-dark: #2c3e50;
+            --text-light: #7f8c8d;
+            --border-color: #bdc3c7;
+            --hover-bg: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem 0;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .main-title {
+            font-family: 'Crimson Text', serif;
+            font-size: 3rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            font-weight: 300;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: var(--gold-accent);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .control-btn.active {
+            background: var(--accent-color);
+        }
+
+        .search-box {
+            max-width: 400px;
+            margin: 0 auto 2rem;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent-color);
+        }
+
+        .timeline-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .wisdom-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        .wisdom-table th {
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .wisdom-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+
+        .wisdom-table tr {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .wisdom-table tr:hover {
+            background: var(--hover-bg);
+            transform: scale(1.01);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .row-number {
+            font-weight: 600;
+            color: var(--accent-color);
+            text-align: center;
+            min-width: 40px;
+        }
+
+        .phrase-cell {
+            font-family: 'Crimson Text', serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            max-width: 400px;
+        }
+
+        .latin-text {
+            font-style: italic;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .author-cell {
+            font-weight: 500;
+            color: var(--secondary-color);
+        }
+
+        .year-cell {
+            font-weight: 600;
+            color: var(--gold-accent);
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .ancient {
+            background: linear-gradient(90deg, #fff5e6, #ffffff);
+        }
+
+        .medieval {
+            background: linear-gradient(90deg, #f0f7ff, #ffffff);
+        }
+
+        .renaissance {
+            background: linear-gradient(90deg, #f5fff5, #ffffff);
+        }
+
+        .modern {
+            background: linear-gradient(90deg, #fff0f5, #ffffff);
+        }
+
+        .era-label {
+            font-size: 0.8rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            font-weight: 500;
+            margin-left: 0.5rem;
+        }
+
+        .era-ancient { background: #ff9500; color: white; }
+        .era-medieval { background: #007acc; color: white; }
+        .era-renaissance { background: #00cc44; color: white; }
+        .era-modern { background: #cc0066; color: white; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .quiz-section {
+            background: var(--light-bg);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .quiz-question {
+            font-family: 'Crimson Text', serif;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 0.5rem;
+            margin: 1rem 0;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+
+        .quiz-option {
+            background: white;
+            border: 2px solid var(--border-color);
+            padding: 0.8rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--accent-color);
+            background: var(--hover-bg);
+        }
+
+        .quiz-option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .quiz-option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .footer {
+            margin-top: 3rem;
+            padding: 2rem;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .footer-content {
+            font-size: 0.8rem;
+            line-height: 1.8;
+        }
+
+        .creation-context {
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            .main-title { font-size: 2rem; }
+            .stats-bar { gap: 1rem; }
+            .wisdom-table { font-size: 0.85rem; }
+            .wisdom-table th, .wisdom-table td { padding: 0.7rem; }
+            .phrase-cell { font-size: 0.95rem; }
+            .modal-content { margin: 10% auto; padding: 1.5rem; }
+        }
+
+        .highlight {
+            background: #fff3cd;
+            animation: highlightFade 2s ease;
+        }
+
+        @keyframes highlightFade {
+            0% { background: #fff3cd; }
+            100% { background: transparent; }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="main-title">Historical Wisdom Timeline</h1>
+            <p class="subtitle">Famous Phrases & Their Origins: From Ancient Greece to Modern Times</p>
+            
+            <div class="stats-bar">
+                <div class="stat-item">📚 13 Profound Insights</div>
+                <div class="stat-item">⏳ 2,304 Years of Wisdom</div>
+                <div class="stat-item">🌍 8 Great Thinkers</div>
+                <div class="stat-item">🎯 Preserved for Research</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="control-btn active" onclick="filterByEra('all')">All Eras</button>
+            <button class="control-btn" onclick="filterByEra('ancient')">Ancient (399-151 BCE)</button>
+            <button class="control-btn" onclick="filterByEra('medieval')">Medieval (14th c.)</button>
+            <button class="control-btn" onclick="filterByEra('renaissance')">Renaissance (1597-1748)</button>
+            <button class="control-btn" onclick="filterByEra('modern')">Modern (1776-1905)</button>
+            <button class="control-btn" onclick="startQuiz()">💡 Test Your Knowledge</button>
+        </div>
+
+        <div class="search-box">
+            <input type="text" class="search-input" placeholder="Search phrases, authors, or years..." oninput="searchTable(this.value)">
+        </div>
+
+        <div class="timeline-container">
+            <div class="table-wrapper">
+                <table class="wisdom-table" id="wisdomTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Phrase</th>
+                            <th>Original Source</th>
+                            <th>Year</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="ancient" onclick="showDetails(1)">
+                            <td class="row-number">1</td>
+                            <td class="phrase-cell">
+                                "The unexamined life is not worth living."
+                                <span class="era-label era-ancient">Ancient</span>
+                            </td>
+                            <td class="author-cell">Socrates, as recorded by Plato (<em>Apology</em> 38a)</td>
+                            <td class="year-cell">399 BCE</td>
+                        </tr>
+                        <tr class="ancient" onclick="showDetails(2)">
+                            <td class="row-number">2</td>
+                            <td class="phrase-cell">
+                                "Fortune favors the bold."
+                                <div class="latin-text">Lat. <em>fortes/audentes fortuna iuvat</em></div>
+                                <span class="era-label era-ancient">Ancient</span>
+                            </td>
+                            <td class="author-cell">Terence, <em>Phormio</em> line 203 (also in Virgil's <em>Aeneid</em>)</td>
+                            <td class="year-cell">151 BCE</td>
+                        </tr>
+                        <tr class="medieval" onclick="showDetails(3)">
+                            <td class="row-number">3</td>
+                            <td class="phrase-cell">
+                                "Occam's razor" (principle of parsimony)
+                                <div class="latin-text">'entities are not to be multiplied beyond necessity'</div>
+                                <span class="era-label era-medieval">Medieval</span>
+                            </td>
+                            <td class="author-cell">William of Ockham (formulated in 14th c. scholastic works)</td>
+                            <td class="year-cell">14th century</td>
+                        </tr>
+                        <tr class="renaissance" onclick="showDetails(4)">
+                            <td class="row-number">4</td>
+                            <td class="phrase-cell">
+                                "Knowledge is power."
+                                <span class="era-label era-renaissance">Renaissance</span>
+                            </td>
+                            <td class="author-cell">Francis Bacon, <em>Meditationes Sacrae</em></td>
+                            <td class="year-cell">1597</td>
+                        </tr>
+                        <tr class="renaissance" onclick="showDetails(5)">
+                            <td class="row-number">5</td>
+                            <td class="phrase-cell">
+                                "I think, therefore I am."
+                                <div class="latin-text">Fr. <em>je pense, donc je suis</em>; Lat. <em>cogito, ergo sum</em></div>
+                                <span class="era-label era-renaissance">Renaissance</span>
+                            </td>
+                            <td class="author-cell">René Descartes, <em>Discourse on Method</em></td>
+                            <td class="year-cell">1637</td>
+                        </tr>
+                        <tr class="renaissance" onclick="showDetails(6)">
+                            <td class="row-number">6</td>
+                            <td class="phrase-cell">
+                                "God helps those who help themselves."
+                                <span class="era-label era-renaissance">Renaissance</span>
+                            </td>
+                            <td class="author-cell">Earliest English: Algernon Sidney, <em>Discourses Concerning Government</em>; popularized by Benjamin Franklin (1736)</td>
+                            <td class="year-cell">1698 (1736 popularized)</td>
+                        </tr>
+                        <tr class="renaissance" onclick="showDetails(7)">
+                            <td class="row-number">7</td>
+                            <td class="phrase-cell">
+                                "Time is money."
+                                <span class="era-label era-renaissance">Renaissance</span>
+                            </td>
+                            <td class="author-cell">Benjamin Franklin, "Advice to a Young Tradesman"</td>
+                            <td class="year-cell">1748</td>
+                        </tr>
+                        <tr class="modern" onclick="showDetails(8)">
+                            <td class="row-number">8</td>
+                            <td class="phrase-cell">
+                                "All men are created equal…"
+                                <span class="era-label era-modern">Modern</span>
+                            </td>
+                            <td class="author-cell">Thomas Jefferson et al., U.S. <em>Declaration of Independence</em></td>
+                            <td class="year-cell">1776</td>
+                        </tr>
+                        <tr class="modern" onclick="showDetails(9)">
+                            <td class="row-number">9</td>
+                            <td class="phrase-cell">
+                                "Religion is the opium of the people."
+                                <span class="era-label era-modern">Modern</span>
+                            </td>
+                            <td class="author-cell">Karl Marx, intro to <em>A Contribution to the Critique of Hegel's Philosophy of Right</em> (published 1844)</td>
+                            <td class="year-cell">1844</td>
+                        </tr>
+                        <tr class="modern" onclick="showDetails(10)">
+                            <td class="row-number">10</td>
+                            <td class="phrase-cell">
+                                "Survival of the fittest."
+                                <span class="era-label era-modern">Modern</span>
+                            </td>
+                            <td class="author-cell">Herbert Spencer, <em>Principles of Biology</em></td>
+                            <td class="year-cell">1864</td>
+                        </tr>
+                        <tr class="modern" onclick="showDetails(11)">
+                            <td class="row-number">11</td>
+                            <td class="phrase-cell">
+                                "From each according to his ability, to each according to his needs."
+                                <span class="era-label era-modern">Modern</span>
+                            </td>
+                            <td class="author-cell">Karl Marx, <em>Critique of the Gotha Programme</em></td>
+                            <td class="year-cell">1875</td>
+                        </tr>
+                        <tr class="modern" onclick="showDetails(12)">
+                            <td class="row-number">12</td>
+                            <td class="phrase-cell">
+                                "Power tends to corrupt, and absolute power corrupts absolutely."
+                                <span class="era-label era-modern">Modern</span>
+                            </td>
+                            <td class="author-cell">Lord Acton, letter to Bishop Mandell Creighton</td>
+                            <td class="year-cell">1887</td>
+                        </tr>
+                        <tr class="modern" onclick="showDetails(13)">
+                            <td class="row-number">13</td>
+                            <td class="phrase-cell">
+                                "Those who cannot remember the past are condemned to repeat it."
+                                <span class="era-label era-modern">Modern</span>
+                            </td>
+                            <td class="author-cell">George Santayana, <em>The Life of Reason</em></td>
+                            <td class="year-cell">1905</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="quiz-section hidden" id="quizSection">
+            <h3 style="color: var(--primary-color); margin-bottom: 1rem;">Test Your Knowledge 🧠</h3>
+            <div class="quiz-question" id="quizQuestion">Who said "Knowledge is power"?</div>
+            <div class="quiz-options" id="quizOptions">
+                <div class="quiz-option" onclick="checkAnswer(this, false)">Socrates</div>
+                <div class="quiz-option" onclick="checkAnswer(this, true)">Francis Bacon</div>
+                <div class="quiz-option" onclick="checkAnswer(this, false)">Descartes</div>
+                <div class="quiz-option" onclick="checkAnswer(this, false)">Marx</div>
+            </div>
+            <button class="control-btn" onclick="nextQuestion()" id="nextBtn" style="display: none;">Next Question</button>
+            <button class="control-btn" onclick="endQuiz()" id="endBtn" style="display: none;">End Quiz</button>
+        </div>
+
+        <div class="footer">
+            <div class="footer-content">
+                <strong>Historical Wisdom Timeline Archive</strong><br>
+                Created: September 4, 2025 | Singapore (SGT)<br>
+                Webpage crafted for research preservation and knowledge retention
+                
+                <div class="creation-context">
+                    <strong>Creator's Context:</strong> This webpage was created while exploring the intersection of ancient wisdom and modern AI capabilities. 
+                    Vipul Anand was investigating how historical principles like Occam's Razor relate to contemporary philosophy and consciousness studies, 
+                    particularly in connection with reality creation principles from the Seth Material. The goal was to preserve this valuable 
+                    research compilation in an interactive, educational format that aids memory retention and provides a permanent digital archive 
+                    for future philosophical investigations.
+                    <br><br>
+                    <em>Timestamp: 2025-09-04T14:30:00+08:00</em> | <em>Repository: Philosophy & Wisdom Research Collection</em>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for detailed information -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Filter functionality
+        function filterByEra(era) {
+            const rows = document.querySelectorAll('#wisdomTable tbody tr');
+            const buttons = document.querySelectorAll('.control-btn');
+            
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            rows.forEach(row => {
+                if (era === 'all' || row.classList.contains(era)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Search functionality
+        function searchTable(searchTerm) {
+            const rows = document.querySelectorAll('#wisdomTable tbody tr');
+            const term = searchTerm.toLowerCase();
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(term)) {
+                    row.style.display = '';
+                    if (term) row.classList.add('highlight');
+                } else {
+                    row.style.display = 'none';
+                }
+                
+                setTimeout(() => row.classList.remove('highlight'), 2000);
+            });
+        }
+
+        // Modal functionality
+        function showDetails(id) {
+            const modal = document.getElementById('detailModal');
+            const content = document.getElementById('modalContent');
+            
+            const details = {
+                1: {
+                    phrase: "The unexamined life is not worth living.",
+                    context: "Spoken by Socrates during his trial in 399 BCE, as recorded in Plato's Apology. This became one of the foundational principles of Western philosophy, emphasizing self-reflection and critical thinking.",
+                    impact: "This phrase established the importance of philosophical inquiry and self-examination as essential to human flourishing."
+                },
+                2: {
+                    phrase: "Fortune favors the bold.",
+                    context: "Originally from Terence's comedy 'Phormio' (151 BCE), this phrase encapsulates the Roman virtue of courage in the face of uncertainty.",
+                    impact: "Became a rallying cry for risk-takers and entrepreneurs throughout history."
+                },
+                3: {
+                    phrase: "Occam's Razor",
+                    context: "William of Ockham's principle of parsimony revolutionized medieval scholastic thinking by advocating for simpler explanations over complex ones.",
+                    impact: "Fundamental to modern scientific methodology and critical thinking."
+                }
+                // Add more details as needed
+            };
+            
+            const detail = details[id] || {
+                phrase: "Click to explore",
+                context: "Detailed information about this historical phrase.",
+                impact: "Each phrase has shaped human thought in profound ways."
+            };
+            
+            content.innerHTML = `
+                <h3 style="color: var(--primary-color); margin-bottom: 1rem;">${detail.phrase}</h3>
+                <p><strong>Historical Context:</strong> ${detail.context}</p>
+                <br>
+                <p><strong>Cultural Impact:</strong> ${detail.impact}</p>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').style.display = 'none';
+        }
+
+        // Quiz functionality
+        let currentQuestionIndex = 0;
+        let score = 0;
+        
+        const quizQuestions = [
+            {
+                question: "Who said 'Knowledge is power'?",
+                options: ["Socrates", "Francis Bacon", "Descartes", "Marx"],
+                correct: 1
+            },
+            {
+                question: "Which phrase was coined by Herbert Spencer, not Darwin?",
+                options: ["Evolution", "Natural Selection", "Survival of the fittest", "Origin of Species"],
+                correct: 2
+            },
+            {
+                question: "What year was 'I think, therefore I am' first published?",
+                options: ["1597", "1637", "1698", "1748"],
+                correct: 1
+            }
+        ];
+
+        function startQuiz() {
+            document.getElementById('quizSection').classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = quizQuestions[currentQuestionIndex];
+            document.getElementById('quizQuestion').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('quizOptions');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const div = document.createElement('div');
+                div.className = 'quiz-option';
+                div.textContent = option;
+                div.onclick = () => checkAnswer(div, index === question.correct);
+                optionsContainer.appendChild(div);
+            });
+            
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('endBtn').style.display = 'none';
+        }
+
+        function checkAnswer(element, isCorrect) {
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.onclick = null);
+            
+            if (isCorrect) {
+                element.classList.add('correct');
+                score++;
+            } else {
+                element.classList.add('incorrect');
+                // Show correct answer
+                options[quizQuestions[currentQuestionIndex].correct].classList.add('correct');
+            }
+            
+            setTimeout(() => {
+                if (currentQuestionIndex < quizQuestions.length - 1) {
+                    document.getElementById('nextBtn').style.display = 'inline-block';
+                } else {
+                    document.getElementById('endBtn').style.display = 'inline-block';
+                }
+            }, 1000);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        function endQuiz() {
+            document.getElementById('quizQuestion').textContent = 
+                `Quiz Complete! You scored ${score}/${quizQuestions.length}`;
+            document.getElementById('quizOptions').innerHTML = '';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('endBtn').style.display = 'none';
+            
+            setTimeout(() => {
+                document.getElementById('quizSection').classList.add('hidden');
+            }, 3000);
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('detailModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Add some interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add smooth scrolling
+            document.documentElement.style.scrollBehavior = 'smooth';
+            
+            // Animate table rows on load
+            const rows = document.querySelectorAll('#wisdomTable tbody tr');
+            rows.forEach((row, index) => {
+                setTimeout(() => {
+                    row.style.opacity = '0';
+                    row.style.transform = 'translateY(20px)';
+                    row.style.transition = 'all 0.5s ease';
+                    setTimeout(() => {
+                        row.style.opacity = '1';
+                        row.style.transform = 'translateY(0)';
+                    }, 100);
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>
